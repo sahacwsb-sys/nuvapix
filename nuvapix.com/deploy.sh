@@ -18,6 +18,7 @@ EXCLUDE=(
   ./.DS_Store ./BACA-SAYA.md ./CLAUDE.md ./nuvapix.html ./nuvapix-upload.zip
   ./deploy.sh ./stamp.sh ./deploy.conf ./setup-deploy.sh ./upload-netkl.sh ./.deploy-state ./.deploy-state.new
   ./api/local-config.example.php
+  ./PANDUAN.md ./billplz-setup.sql
 )
 
 FTP_PASS=$(security find-generic-password -s nuvapix-ftp -a "$FTP_USER" -w 2>/dev/null) \

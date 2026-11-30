@@ -8,3 +8,5 @@ deploy.conf
 # Rahsia akaun admin (hash kata laluan) & pangkalan data tempatan
 local-config.php
 nuvapix.com/api/data/
+# Kunci API Billplz (jangan masuk Git)
+nuvapix.com/api/billplz-config.php

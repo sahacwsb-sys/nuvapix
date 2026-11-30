@@ -1,0 +1,49 @@
+<?php
+// POST api/checkout.php   body JSON: {"plan":"basic_monthly"|"pro_monthly"|"pro_yearly"}
+// Buat bil Billplz dan pulangkan {"url": "..."} untuk bawa pengguna ke halaman bayaran.
+require __DIR__ . '/billplz-lib.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') bp_json(['error' => 'method'], 405);
+
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+$c      = bp_cfg();
+$userId = $_SESSION[$c['session_user_key']] ?? null;
+if (!$userId) bp_json(['error' => 'login_required'], 401);
+
+$in      = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+$planKey = $in['plan'] ?? '';
+$plan    = $c['plans'][$planKey] ?? null;
+if (!$plan) bp_json(['error' => 'invalid_plan'], 400);
+
+// Ambil emel & nama pengguna
+$t    = $c['users_table'];
+$cols = "`{$c['col_email']}` AS email" . ($c['col_name'] ? ", `{$c['col_name']}` AS name" : '');
+$st   = bp_db()->prepare("SELECT $cols FROM `$t` WHERE `{$c['col_id']}` = ?");
+$st->execute([$userId]);
+$user = $st->fetch();
+if (!$user || empty($user['email'])) bp_json(['error' => 'user_not_found'], 400);
+
+$name = trim($user['name'] ?? '') ?: strstr($user['email'], '@', true);
+$site = rtrim($c['site_url'], '/');
+
+[$code, $bill] = bp_request('POST', '/bills', [
+    'collection_id'     => $c['collection_id'],
+    'email'             => $user['email'],
+    'name'              => mb_substr($name, 0, 255),
+    'amount'            => $plan['amount'],
+    'description'       => $plan['label'],
+    'callback_url'      => $site . '/api/billplz-callback.php',
+    'redirect_url'      => $site . '/api/billplz-return.php',
+    'reference_1_label' => 'Plan',
+    'reference_1'       => $planKey,
+]);
+
+if ($code !== 200 || empty($bill['id']) || empty($bill['url'])) {
+    error_log('Billplz create bill failed: HTTP ' . $code . ' ' . json_encode($bill));
+    bp_json(['error' => 'gateway_error'], 502);
+}
+
+bp_db()->prepare("INSERT INTO billplz_payments (bill_id, user_id, plan_key, amount) VALUES (?, ?, ?, ?)")
+    ->execute([$bill['id'], $userId, $planKey, $plan['amount']]);
+
+bp_json(['url' => $bill['url']]);
