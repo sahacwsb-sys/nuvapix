@@ -67,7 +67,7 @@ window.I18N = (function () {
       "use.2h": "Old & family photos", "use.2p": "Blurry scans of old photos get cleaner edges and less noise.",
       "use.3h": "Logos & graphics", "use.3p": "A low-res logo becomes big enough for banners, shirts or print.",
 
-      "price.title": "Pricing", "price.soon": "Coming soon", "price.sub": "Every user gets 3 free images. Paid plans open soon.",
+      "price.title": "Pricing", "price.sub": "Every user gets 3 free images. Upgrade anytime for more.",
       "bill.monthly": "Monthly", "bill.yearly": "Yearly", "bill.save": "Pro: 2 months free",
       "per.month": "/ month", "per.year": "/ year", "price.equiv": "≈ {p} a month, billed yearly", "price.monthlyOnly": "Monthly plan only",
       "plan.best": "Best value",
@@ -194,7 +194,7 @@ window.I18N = (function () {
       "use.2h": "Foto lama & keluarga", "use.2p": "Imbasan gambar lama yang kabur dapat tepi yang lebih kemas dan hingar yang kurang.",
       "use.3h": "Logo & grafik", "use.3p": "Logo resolusi rendah jadi cukup besar untuk banner, baju atau cetakan.",
 
-      "price.title": "Harga", "price.soon": "Akan datang", "price.sub": "Setiap pengguna dapat 3 gambar percuma. Pakej berbayar akan dibuka tidak lama lagi.",
+      "price.title": "Harga", "price.sub": "Setiap pengguna dapat 3 gambar percuma. Naik taraf bila-bila masa untuk lebih banyak.",
       "bill.monthly": "Bulanan", "bill.yearly": "Tahunan", "bill.save": "Pro: percuma 2 bulan",
       "per.month": "/ bulan", "per.year": "/ tahun", "price.equiv": "≈ {p} sebulan, dibayar setahun", "price.monthlyOnly": "Pakej bulanan sahaja",
       "plan.best": "Paling berbaloi",
