@@ -23,6 +23,23 @@ function bp_db(): PDO {
     return $pdo;
 }
 
+/**
+ * Caj transaksi Billplz yang dipindahkan kepada pelanggan.
+ * Pelanggan pilih kaedah bayaran di halaman Billplz, jadi caj dikira supaya
+ * cukup untuk kaedah paling mahal:
+ *   - FPX: caj tetap (fixed, sen)
+ *   - Kad/e-wallet: peratus daripada JUMLAH bil (termasuk caj itu sendiri)
+ * Kadar pelan Billplz Basic: FPX RM1.25, kad MYR 1.8%, e-wallet 1.5%.
+ * Boleh tukar dalam billplz-config.php: 'fee' => ['fixed' => 125, 'percent' => 1.8].
+ * Mesti sama dengan paymentFee dalam config.js (untuk paparan harga).
+ */
+function bp_fee(int $amount): int {
+    $f       = (bp_cfg()['fee'] ?? []) + ['fixed' => 125, 'percent' => 1.8];
+    $byFixed = $amount + (int) $f['fixed'];
+    $byPct   = (int) ceil($amount / (1 - ((float) $f['percent']) / 100));
+    return max($byFixed, $byPct) - $amount;
+}
+
 function bp_api_base(): string {
     return bp_cfg()['sandbox']
         ? 'https://www.billplz-sandbox.com/api/v3'

@@ -69,7 +69,7 @@ window.I18N = (function () {
 
       "price.title": "Pricing", "price.sub": "Every user gets 3 free images. Upgrade anytime for more.",
       "bill.monthly": "Monthly", "bill.yearly": "Yearly", "bill.save": "Pro: 2 months free",
-      "per.month": "/ month", "per.year": "/ year", "price.equiv": "≈ {p} a month, billed yearly", "price.monthlyOnly": "Monthly plan only",
+      "per.month": "/ month", "per.year": "/ year", "price.equiv": "≈ {p} a month, billed yearly", "price.monthlyOnly": "Monthly plan only", "price.fee": "+ {f} payment processing fee",
       "plan.best": "Best value",
       "plan.free.name": "Free", "plan.free.f1": "{n} free images", "plan.free.f2": "2× and 4× upscaling", "plan.free.f3": "PNG or JPG download", "plan.free.cta": "Start now",
       "plan.basic.name": "Basic", "plan.basic.f1": "{n} images a month", "plan.basic.f2": "Bulk upload up to {n} images", "plan.basic.f3": "AI Real-ESRGAN, 2× and 4×", "plan.basic.f4": "No watermark", "plan.basic.cta": "Choose Basic",
@@ -196,7 +196,7 @@ window.I18N = (function () {
 
       "price.title": "Harga", "price.sub": "Setiap pengguna dapat 3 gambar percuma. Naik taraf bila-bila masa untuk lebih banyak.",
       "bill.monthly": "Bulanan", "bill.yearly": "Tahunan", "bill.save": "Pro: percuma 2 bulan",
-      "per.month": "/ bulan", "per.year": "/ tahun", "price.equiv": "≈ {p} sebulan, dibayar setahun", "price.monthlyOnly": "Pakej bulanan sahaja",
+      "per.month": "/ bulan", "per.year": "/ tahun", "price.equiv": "≈ {p} sebulan, dibayar setahun", "price.monthlyOnly": "Pakej bulanan sahaja", "price.fee": "+ {f} caj transaksi",
       "plan.best": "Paling berbaloi",
       "plan.free.name": "Percuma", "plan.free.f1": "{n} gambar percuma", "plan.free.f2": "Upscale 2× dan 4×", "plan.free.f3": "Muat turun PNG atau JPG", "plan.free.cta": "Mula sekarang",
       "plan.basic.name": "Asas", "plan.basic.f1": "{n} gambar sebulan", "plan.basic.f2": "Upload pukal sehingga {n} gambar", "plan.basic.f3": "AI Real-ESRGAN, 2× dan 4×", "plan.basic.f4": "Tiada tera air", "plan.basic.cta": "Pilih Asas",

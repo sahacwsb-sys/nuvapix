@@ -47,6 +47,9 @@ window.APP_CONFIG = {
   //   quota = bilangan gambar sebulan (null = tanpa had)
   //   Pilihan tahunan hanya untuk Pro (= 10 bulan, percuma 2 bulan). Asas bulanan sahaja.
   // Untuk demo pakej tanpa ubah kod: index.html?plan=basic atau ?plan=pro
+  // Caj transaksi Billplz yang dibayar pelanggan (paparan sahaja).
+  // Mesti sama dengan bp_fee() dalam api/billplz-lib.php.
+  paymentFee: { fixed: 1.25, percent: 1.8 },
   plans: {
     free:  { quota: 3 },
     basic: { quota: 500,  monthly: "RM9.90" },

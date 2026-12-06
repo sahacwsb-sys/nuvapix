@@ -57,21 +57,30 @@
 
   let billing = "monthly";
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Caj Billplz: sama formula dengan bp_fee() di server
+  function feeText(priceStr) {
+    const f = CFG.paymentFee; if (!f) return "";
+    const sen = Math.round(parseFloat(String(priceStr).replace(/[^0-9.]/g, "")) * 100);
+    const fee = Math.max(sen + Math.round(f.fixed * 100), Math.ceil(sen / (1 - f.percent / 100))) - sen;
+    return t("price.fee", { f: "RM" + (fee / 100).toFixed(2) });
+  }
   function planHTML(id) {
     const p = CFG.plans[id];
-    let price = "RM0", per = "", equiv = "", feats;
+    let price = "RM0", per = "", equiv = "", fee = "", feats;
     if (id === "free") feats = [t("plan.free.f1", { n: p.quota }), t("plan.free.f2"), t("plan.free.f3")];
     else {
       const yearly = billing === "yearly" && p.yearly; // pakej tanpa harga tahunan kekal bulanan
       price = yearly ? p.yearly : p.monthly;
       per = t(yearly ? "per.year" : "per.month");
       equiv = yearly ? t("price.equiv", { p: p.yearlyPerMonth }) : billing === "yearly" ? t("price.monthlyOnly") : "";
+      fee = feeText(price);
       feats = [1, 2, 3, 4].map((i) => t(`plan.${id}.f${i}`, { n: p.quota }));
     }
     return `<div class="plan ${p.highlight ? "hl" : ""}" data-badge="${esc(t("plan.best"))}">
       <h3>${esc(t(`plan.${id}.name`))}</h3>
       <div class="price">${esc(price)} <small>${esc(per)}</small></div>
       <p class="equiv">${esc(equiv)}</p>
+      ${fee ? `<p class="equiv fee">${esc(fee)}</p>` : ""}
       <ul>${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
       <button class="btn ${p.highlight ? "btn-ink" : "btn-line"}" data-plan="${id}" type="button" ${acct() && PLAN === id ? "disabled" : ""}>${esc(acct() && PLAN === id ? t("plan.current") : t(`plan.${id}.cta`))}</button>
     </div>`;

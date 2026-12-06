@@ -26,12 +26,17 @@ if (!$user || empty($user['email'])) bp_json(['error' => 'user_not_found'], 400)
 $name = trim($user['name'] ?? '') ?: strstr($user['email'], '@', true);
 $site = rtrim($c['site_url'], '/');
 
+// Caj transaksi Billplz ditanggung pelanggan
+$fee   = bp_fee((int) $plan['amount']);
+$total = (int) $plan['amount'] + $fee;
+$desc  = $plan['label'] . ' (termasuk caj transaksi RM' . number_format($fee / 100, 2) . ')';
+
 [$code, $bill] = bp_request('POST', '/bills', [
     'collection_id'     => $c['collection_id'],
     'email'             => $user['email'],
     'name'              => mb_substr($name, 0, 255),
-    'amount'            => $plan['amount'],
-    'description'       => $plan['label'],
+    'amount'            => $total,
+    'description'       => mb_substr($desc, 0, 200),
     'callback_url'      => $site . '/api/billplz-callback.php',
     'redirect_url'      => $site . '/api/billplz-return.php',
     'reference_1_label' => 'Plan',
@@ -44,6 +49,6 @@ if ($code !== 200 || empty($bill['id']) || empty($bill['url'])) {
 }
 
 bp_db()->prepare("INSERT INTO billplz_payments (bill_id, user_id, plan_key, amount) VALUES (?, ?, ?, ?)")
-    ->execute([$bill['id'], $userId, $planKey, $plan['amount']]);
+    ->execute([$bill['id'], $userId, $planKey, $total]); // jumlah termasuk caj, untuk semakan callback
 
 bp_json(['url' => $bill['url']]);
