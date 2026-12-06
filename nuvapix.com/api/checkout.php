@@ -6,6 +6,11 @@ require __DIR__ . '/billplz-lib.php';
 require_post(); // POST + pengepala X-Nuvapix (halang CSRF), sama seperti auth.php
 
 $c    = bp_cfg();
+// Kunci Billplz belum diisi (masih teks contoh) → jangan cuba hubungi Billplz
+if (!preg_match('/^[a-z0-9-]{20,}$/i', (string) $c['api_key']) || preg_match('/^[A-Z_]+$/', (string) $c['api_key'])) {
+    error_log('Billplz: api_key belum diisi dalam billplz-config.php');
+    bp_json(['error' => 'not_configured'], 503);
+}
 $user = current_user(); // sesi log masuk Nuvapix (cookie nvx_s)
 if (!$user) bp_json(['error' => 'login_required'], 401);
 $userId = (int) $user['id'];
@@ -39,7 +44,7 @@ $desc  = $plan['label'] . ' (termasuk caj transaksi RM' . number_format($fee / 1
 
 if ($code !== 200 || empty($bill['id']) || empty($bill['url'])) {
     error_log('Billplz create bill failed: HTTP ' . $code . ' ' . json_encode($bill));
-    bp_json(['error' => 'gateway_error'], 502);
+    bp_json(['error' => $code === 401 ? 'gateway_auth' : 'gateway_error'], 502);
 }
 
 bp_db()->prepare("INSERT INTO billplz_payments (bill_id, user_id, plan_key, amount) VALUES (?, ?, ?, ?)")

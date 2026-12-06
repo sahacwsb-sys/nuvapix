@@ -44,9 +44,16 @@
         body: JSON.stringify({ plan: plan })
       });
       if (r.status === 401) { openLogin(); return; }
-      var j = await r.json();
+      var j = {};
+      try { j = await r.json(); } catch (_) {}
       if (j.url) { location.href = j.url; return; }
-      toast('Tak dapat buka halaman bayaran. Cuba lagi.', false);
+      var why = {
+        not_configured: 'Pembayaran belum disediakan sepenuhnya. Sila hubungi kami.',
+        gateway_auth: 'Pembayaran belum disediakan sepenuhnya. Sila hubungi kami.',
+        gateway_error: 'Gerbang bayaran Billplz tidak memberi respons. Cuba lagi sebentar.',
+        csrf: 'Sila muat semula halaman dan cuba lagi.'
+      }[j.error];
+      toast((why || 'Tak dapat buka halaman bayaran. Cuba lagi.') + (j.error ? ' (' + j.error + ')' : ''), false);
     } catch (err) {
       toast('Ralat sambungan. Cuba lagi.', false);
     } finally {
