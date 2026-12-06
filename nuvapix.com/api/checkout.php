@@ -47,7 +47,7 @@ if ($code !== 200 || empty($bill['id']) || empty($bill['url'])) {
     bp_json(['error' => $code === 401 ? 'gateway_auth' : 'gateway_error'], 502);
 }
 
-bp_db()->prepare("INSERT INTO billplz_payments (bill_id, user_id, plan_key, amount) VALUES (?, ?, ?, ?)")
-    ->execute([$bill['id'], $userId, $planKey, $total]); // jumlah termasuk caj, untuk semakan callback
+bp_db()->prepare("INSERT INTO billplz_payments (bill_id, user_id, plan_key, amount, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)")
+    ->execute([$bill['id'], $userId, $planKey, $total, now()]); // jumlah termasuk caj, untuk semakan callback
 
 bp_json(['url' => $bill['url']]);
