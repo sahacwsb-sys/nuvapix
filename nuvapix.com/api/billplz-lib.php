@@ -11,14 +11,25 @@ function bp_cfg(): array {
     return $cfg;
 }
 
+// Guna pangkalan data & sesi yang sama dengan akaun pengguna (api/lib.php: SQLite + cookie nvx_s)
+require_once __DIR__ . '/lib.php';
+
 function bp_db(): PDO {
-    static $pdo = null;
-    if ($pdo === null) {
-        $d = bp_cfg()['db'];
-        $pdo = new PDO($d['dsn'], $d['user'], $d['pass'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
+    static $ready = false;
+    $pdo = db();
+    if (!$ready) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS billplz_payments (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            bill_id    TEXT    NOT NULL UNIQUE,
+            user_id    INTEGER NOT NULL,
+            plan_key   TEXT    NOT NULL,
+            amount     INTEGER NOT NULL,
+            status     TEXT    NOT NULL DEFAULT 'pending',
+            created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            paid_at    TEXT
+        )");
+        $pdo->exec('CREATE INDEX IF NOT EXISTS billplz_payments_user ON billplz_payments(user_id)');
+        $ready = true;
     }
     return $pdo;
 }
@@ -93,39 +104,34 @@ function bp_verify_signature(array $data, string $prefix = ''): bool {
 function bp_mark_paid(string $billId): bool {
     $c   = bp_cfg();
     $pdo = bp_db();
-    $pdo->beginTransaction();
+    $pdo->exec('BEGIN IMMEDIATE'); // kunci tulis SQLite: callback & redirect tak boleh serentak
     try {
-        $st = $pdo->prepare("SELECT * FROM billplz_payments WHERE bill_id = ? FOR UPDATE");
+        $st = $pdo->prepare("SELECT * FROM billplz_payments WHERE bill_id = ?");
         $st->execute([$billId]);
         $pay = $st->fetch();
-        if (!$pay || $pay['status'] === 'paid') { $pdo->commit(); return (bool) $pay; }
+        if (!$pay || $pay['status'] === 'paid') { $pdo->exec('COMMIT'); return (bool) $pay; }
 
         $plan = $c['plans'][$pay['plan_key']] ?? null;
-        if (!$plan) { $pdo->rollBack(); return false; }
+        if (!$plan) { $pdo->exec('ROLLBACK'); return false; }
 
-        $t = $c['users_table'];
-        $st = $pdo->prepare("SELECT `{$c['col_plan']}` AS plan, `{$c['col_plan_expires']}` AS exp
-                             FROM `$t` WHERE `{$c['col_id']}` = ? FOR UPDATE");
-        $st->execute([$pay['user_id']]);
-        $u = $st->fetch();
-        if (!$u) { $pdo->rollBack(); return false; }
+        $u = user_by_id((int) $pay['user_id']);
+        if (!$u) { $pdo->exec('ROLLBACK'); return false; }
 
         // Sambung dari tarikh tamat sedia ada jika plan sama dan masih aktif
-        $start = new DateTime();
-        if ($u['plan'] === $plan['plan'] && $u['exp'] && new DateTime($u['exp']) > $start) {
-            $start = new DateTime($u['exp']);
+        $start = new DateTime('today');
+        if ($u['plan'] === $plan['plan'] && $u['plan_expires'] && new DateTime($u['plan_expires']) > $start) {
+            $start = new DateTime($u['plan_expires']);
         }
         $start->modify('+' . (int) $plan['days'] . ' days');
 
-        $pdo->prepare("UPDATE `$t` SET `{$c['col_plan']}` = ?, `{$c['col_plan_expires']}` = ?
-                       WHERE `{$c['col_id']}` = ?")
-            ->execute([$plan['plan'], $start->format('Y-m-d H:i:s'), $pay['user_id']]);
-        $pdo->prepare("UPDATE billplz_payments SET status = 'paid', paid_at = NOW() WHERE bill_id = ?")
-            ->execute([$billId]);
-        $pdo->commit();
+        $pdo->prepare("UPDATE users SET plan = ?, plan_expires = ? WHERE id = ?")
+            ->execute([$plan['plan'], $start->format('Y-m-d'), $pay['user_id']]);
+        $pdo->prepare("UPDATE billplz_payments SET status = 'paid', paid_at = ? WHERE bill_id = ?")
+            ->execute([now(), $billId]);
+        $pdo->exec('COMMIT');
         return true;
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        try { $pdo->exec('ROLLBACK'); } catch (Throwable $_) {}
         error_log('Billplz mark_paid: ' . $e->getMessage());
         return false;
     }

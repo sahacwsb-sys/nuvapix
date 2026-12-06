@@ -1,5 +1,5 @@
-# Hanya auth.php, usage.php, admin.php boleh dibuka dari luar.
-<FilesMatch "^(lib|local-config.*)\.php$">
+# Hanya auth.php, usage.php, admin.php, checkout.php dan billplz-callback/return.php boleh dibuka dari luar.
+<FilesMatch "^(lib|local-config.*|billplz-lib|billplz-config)\.php$">
   Require all denied
 </FilesMatch>
 <FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|db)$">

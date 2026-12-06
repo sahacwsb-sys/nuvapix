@@ -40,7 +40,7 @@
       var r = await fetch('api/checkout.php', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Nuvapix': '1' },
         body: JSON.stringify({ plan: plan })
       });
       if (r.status === 401) { openLogin(); return; }

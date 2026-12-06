@@ -3,25 +3,19 @@
 // Buat bil Billplz dan pulangkan {"url": "..."} untuk bawa pengguna ke halaman bayaran.
 require __DIR__ . '/billplz-lib.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') bp_json(['error' => 'method'], 405);
+require_post(); // POST + pengepala X-Nuvapix (halang CSRF), sama seperti auth.php
 
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-$c      = bp_cfg();
-$userId = $_SESSION[$c['session_user_key']] ?? null;
-if (!$userId) bp_json(['error' => 'login_required'], 401);
+$c    = bp_cfg();
+$user = current_user(); // sesi log masuk Nuvapix (cookie nvx_s)
+if (!$user) bp_json(['error' => 'login_required'], 401);
+$userId = (int) $user['id'];
 
 $in      = json_decode(file_get_contents('php://input'), true) ?: $_POST;
 $planKey = $in['plan'] ?? '';
 $plan    = $c['plans'][$planKey] ?? null;
 if (!$plan) bp_json(['error' => 'invalid_plan'], 400);
 
-// Ambil emel & nama pengguna
-$t    = $c['users_table'];
-$cols = "`{$c['col_email']}` AS email" . ($c['col_name'] ? ", `{$c['col_name']}` AS name" : '');
-$st   = bp_db()->prepare("SELECT $cols FROM `$t` WHERE `{$c['col_id']}` = ?");
-$st->execute([$userId]);
-$user = $st->fetch();
-if (!$user || empty($user['email'])) bp_json(['error' => 'user_not_found'], 400);
+if (empty($user['email'])) bp_json(['error' => 'user_not_found'], 400);
 
 $name = trim($user['name'] ?? '') ?: strstr($user['email'], '@', true);
 $site = rtrim($c['site_url'], '/');
