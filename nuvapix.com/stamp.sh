@@ -7,7 +7,7 @@
 
 cd "$(dirname "$0")" || exit 1
 
-for f in styles.css config.js account.js i18n.js upscaler.js zip.js app.js admin.js; do
+for f in styles.css config.js account.js i18n.js upscaler.js zip.js app.js admin.js billplz-checkout.js; do
   [[ -f "$f" ]] || { echo "Tiada $f"; exit 1; }
   h=$(shasum -a 256 "$f" | cut -c1-8)
   # Padankan src="f" / href="f" dengan atau tanpa ?v=... sedia ada
